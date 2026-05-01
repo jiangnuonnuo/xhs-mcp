@@ -1,0 +1,1157 @@
+{
+  "service": "xiaohongshuritter",
+  "generated_at": "2026-04-30",
+  "source_files": [
+    "F:/java/code/MCP/xiaohongshuritter/mcp_server.go",
+    "F:/java/code/MCP/xiaohongshuritter/routes.go",
+    "F:/java/code/MCP/xiaohongshuritter/handlers_api.go",
+    "F:/java/code/MCP/xiaohongshuritter/service.go",
+    "F:/java/code/MCP/xiaohongshuritter/types.go",
+    "F:/java/code/MCP/xiaohongshuritter/publish_models.go",
+    "F:/java/code/MCP/xiaohongshuritter/account_resolution.go",
+    "F:/java/code/MCP/xiaohongshuritter/xiaohongshu/search.go"
+  ],
+  "mcp_transport": {
+    "transport": "streamable_http",
+    "url": "http://127.0.0.1:18060/mcp",
+    "tool_count": 19
+  },
+  "http": {
+    "base_url": "http://127.0.0.1:18060",
+    "operation_count": 22
+  },
+  "http_account_scope": {
+    "supported_on_business_endpoints": true,
+    "precedence": [
+      "json body tenant_id/account_id",
+      "header X-XHS-Tenant / X-XHS-Account",
+      "query tenant_id / account_id",
+      "query alias tenant / account"
+    ]
+  },
+  "differences": {
+    "mcp_only_tools": [
+      "like_feed",
+      "favorite_feed"
+    ],
+    "http_only_endpoints": [
+      "GET /api/v1/user/me"
+    ]
+  },
+  "mcp_tools_catalog": [
+    {
+      "name": "check_login_status",
+      "description": "检查登录状态",
+      "required": [],
+      "optional": ["tenant_id", "account_id"],
+      "http_equivalent": ["GET /api/v1/login/status"]
+    },
+    {
+      "name": "get_login_qrcode",
+      "description": "获取登录二维码",
+      "required": [],
+      "optional": ["tenant_id", "account_id"],
+      "http_equivalent": ["GET /api/v1/login/qrcode"]
+    },
+    {
+      "name": "delete_cookies",
+      "description": "删除账号 cookies",
+      "required": [],
+      "optional": ["tenant_id", "account_id"],
+      "http_equivalent": ["DELETE /api/v1/login/cookies"]
+    },
+    {
+      "name": "list_accounts",
+      "description": "列出租户、账号和并发状态",
+      "required": [],
+      "optional": [],
+      "http_equivalent": ["GET /api/v1/accounts"]
+    },
+    {
+      "name": "submit_publish_content_async",
+      "description": "异步图文发布",
+      "required": ["title", "content", "images"],
+      "optional": ["tenant_id", "account_id", "tags", "schedule_at", "is_original", "visibility", "products", "task_id", "batch_id"],
+      "http_equivalent": ["POST /api/v1/publish_async"]
+    },
+    {
+      "name": "submit_publish_video_async",
+      "description": "异步视频发布",
+      "required": ["title", "content", "video"],
+      "optional": ["tenant_id", "account_id", "tags", "schedule_at", "visibility", "products", "task_id", "batch_id"],
+      "http_equivalent": ["POST /api/v1/publish_video_async"]
+    },
+    {
+      "name": "get_publish_job_status",
+      "description": "查询异步发布任务状态",
+      "required": ["job_id"],
+      "optional": [],
+      "http_equivalent": ["GET /api/v1/publish/jobs/{job_id}"]
+    },
+    {
+      "name": "list_recent_published_notes",
+      "description": "列出最近发布的笔记",
+      "required": [],
+      "optional": ["tenant_id", "account_id", "since_time", "title_keyword", "limit"],
+      "http_equivalent": ["GET /api/v1/notes/recent", "POST /api/v1/notes/recent"]
+    },
+    {
+      "name": "verify_published_note",
+      "description": "验证已发布笔记",
+      "required": [],
+      "optional": ["tenant_id", "account_id", "job_id", "note_id", "feed_id", "xsec_token"],
+      "http_equivalent": ["GET /api/v1/publish/verify", "POST /api/v1/publish/verify"]
+    },
+    {
+      "name": "publish_content",
+      "description": "发布图文",
+      "required": ["title", "content", "images"],
+      "optional": ["tenant_id", "account_id", "tags", "schedule_at", "is_original", "visibility", "products", "task_id", "batch_id", "mode"],
+      "http_equivalent": ["POST /api/v1/publish"]
+    },
+    {
+      "name": "list_feeds",
+      "description": "获取推荐流",
+      "required": [],
+      "optional": ["tenant_id", "account_id"],
+      "http_equivalent": ["GET /api/v1/feeds/list"]
+    },
+    {
+      "name": "search_feeds",
+      "description": "搜索笔记",
+      "required": ["keyword"],
+      "optional": ["tenant_id", "account_id", "filters"],
+      "http_equivalent": ["GET /api/v1/feeds/search", "POST /api/v1/feeds/search"]
+    },
+    {
+      "name": "get_feed_detail",
+      "description": "获取笔记详情和评论",
+      "required": ["feed_id", "xsec_token"],
+      "optional": ["tenant_id", "account_id", "load_all_comments", "limit", "click_more_replies", "reply_limit", "scroll_speed"],
+      "http_equivalent": ["POST /api/v1/feeds/detail"]
+    },
+    {
+      "name": "user_profile",
+      "description": "获取用户资料",
+      "required": ["user_id", "xsec_token"],
+      "optional": ["tenant_id", "account_id"],
+      "http_equivalent": ["POST /api/v1/user/profile"]
+    },
+    {
+      "name": "post_comment_to_feed",
+      "description": "发表评论",
+      "required": ["feed_id", "xsec_token", "content"],
+      "optional": ["tenant_id", "account_id"],
+      "http_equivalent": ["POST /api/v1/feeds/comment"]
+    },
+    {
+      "name": "reply_comment_in_feed",
+      "description": "回复评论",
+      "required": ["feed_id", "xsec_token", "content"],
+      "optional": ["tenant_id", "account_id", "comment_id", "user_id"],
+      "http_equivalent": ["POST /api/v1/feeds/comment/reply"]
+    },
+    {
+      "name": "publish_with_video",
+      "description": "发布视频",
+      "required": ["title", "content", "video"],
+      "optional": ["tenant_id", "account_id", "tags", "schedule_at", "visibility", "products", "task_id", "batch_id", "mode"],
+      "http_equivalent": ["POST /api/v1/publish_video"]
+    },
+    {
+      "name": "like_feed",
+      "description": "点赞或取消点赞",
+      "required": ["feed_id", "xsec_token"],
+      "optional": ["tenant_id", "account_id", "unlike"],
+      "http_equivalent": []
+    },
+    {
+      "name": "favorite_feed",
+      "description": "收藏或取消收藏",
+      "required": ["feed_id", "xsec_token"],
+      "optional": ["tenant_id", "account_id", "unfavorite"],
+      "http_equivalent": []
+    }
+  ],
+  "http_endpoints_catalog": [
+    {
+      "operation_id": "health_check",
+      "method": "GET",
+      "path": "/health",
+      "required": [],
+      "optional": [],
+      "scope": "none"
+    },
+    {
+      "operation_id": "check_login_status",
+      "method": "GET",
+      "path": "/api/v1/login/status",
+      "required": [],
+      "optional": ["tenant_id", "account_id"],
+      "scope": "header/query"
+    },
+    {
+      "operation_id": "get_login_qrcode",
+      "method": "GET",
+      "path": "/api/v1/login/qrcode",
+      "required": [],
+      "optional": ["tenant_id", "account_id"],
+      "scope": "header/query"
+    },
+    {
+      "operation_id": "delete_cookies",
+      "method": "DELETE",
+      "path": "/api/v1/login/cookies",
+      "required": [],
+      "optional": ["tenant_id", "account_id"],
+      "scope": "header/query"
+    },
+    {
+      "operation_id": "list_accounts",
+      "method": "GET",
+      "path": "/api/v1/accounts",
+      "required": [],
+      "optional": [],
+      "scope": "none"
+    },
+    {
+      "operation_id": "publish_async",
+      "method": "POST",
+      "path": "/api/v1/publish_async",
+      "required": ["title", "content", "images"],
+      "optional": ["tenant_id", "account_id", "tags", "schedule_at", "is_original", "visibility", "products", "task_id", "batch_id"],
+      "scope": "body/header/query"
+    },
+    {
+      "operation_id": "publish_video_async",
+      "method": "POST",
+      "path": "/api/v1/publish_video_async",
+      "required": ["title", "content", "video"],
+      "optional": ["tenant_id", "account_id", "tags", "schedule_at", "visibility", "products", "task_id", "batch_id"],
+      "scope": "body/header/query"
+    },
+    {
+      "operation_id": "publish_job_status",
+      "method": "GET",
+      "path": "/api/v1/publish/jobs/{job_id}",
+      "required": ["job_id"],
+      "optional": [],
+      "scope": "none"
+    },
+    {
+      "operation_id": "verify_published_note_get",
+      "method": "GET",
+      "path": "/api/v1/publish/verify",
+      "required": [],
+      "optional": ["tenant_id", "account_id", "job_id", "note_id", "feed_id", "xsec_token"],
+      "scope": "header/query"
+    },
+    {
+      "operation_id": "verify_published_note_post",
+      "method": "POST",
+      "path": "/api/v1/publish/verify",
+      "required": [],
+      "optional": ["tenant_id", "account_id", "job_id", "note_id", "feed_id", "xsec_token"],
+      "scope": "body/header/query"
+    },
+    {
+      "operation_id": "publish",
+      "method": "POST",
+      "path": "/api/v1/publish",
+      "required": ["title", "content", "images"],
+      "optional": ["tenant_id", "account_id", "tags", "schedule_at", "is_original", "visibility", "products", "task_id", "batch_id", "mode"],
+      "scope": "body/header/query"
+    },
+    {
+      "operation_id": "publish_video",
+      "method": "POST",
+      "path": "/api/v1/publish_video",
+      "required": ["title", "content", "video"],
+      "optional": ["tenant_id", "account_id", "tags", "schedule_at", "visibility", "products", "task_id", "batch_id", "mode"],
+      "scope": "body/header/query"
+    },
+    {
+      "operation_id": "recent_notes_get",
+      "method": "GET",
+      "path": "/api/v1/notes/recent",
+      "required": [],
+      "optional": ["tenant_id", "account_id", "since_time", "title_keyword", "limit"],
+      "scope": "header/query"
+    },
+    {
+      "operation_id": "recent_notes_post",
+      "method": "POST",
+      "path": "/api/v1/notes/recent",
+      "required": [],
+      "optional": ["tenant_id", "account_id", "since_time", "title_keyword", "limit"],
+      "scope": "body/header/query"
+    },
+    {
+      "operation_id": "list_feeds",
+      "method": "GET",
+      "path": "/api/v1/feeds/list",
+      "required": [],
+      "optional": ["tenant_id", "account_id"],
+      "scope": "header/query"
+    },
+    {
+      "operation_id": "search_feeds_get",
+      "method": "GET",
+      "path": "/api/v1/feeds/search",
+      "required": ["keyword"],
+      "optional": ["tenant_id", "account_id"],
+      "scope": "header/query"
+    },
+    {
+      "operation_id": "search_feeds_post",
+      "method": "POST",
+      "path": "/api/v1/feeds/search",
+      "required": ["keyword"],
+      "optional": ["tenant_id", "account_id", "filters"],
+      "scope": "body/header/query"
+    },
+    {
+      "operation_id": "feed_detail",
+      "method": "POST",
+      "path": "/api/v1/feeds/detail",
+      "required": ["feed_id", "xsec_token"],
+      "optional": ["tenant_id", "account_id", "load_all_comments", "comment_config"],
+      "scope": "body/header/query"
+    },
+    {
+      "operation_id": "user_profile",
+      "method": "POST",
+      "path": "/api/v1/user/profile",
+      "required": ["user_id", "xsec_token"],
+      "optional": ["tenant_id", "account_id"],
+      "scope": "body/header/query"
+    },
+    {
+      "operation_id": "post_comment",
+      "method": "POST",
+      "path": "/api/v1/feeds/comment",
+      "required": ["feed_id", "xsec_token", "content"],
+      "optional": ["tenant_id", "account_id"],
+      "scope": "body/header/query"
+    },
+    {
+      "operation_id": "reply_comment",
+      "method": "POST",
+      "path": "/api/v1/feeds/comment/reply",
+      "required": ["feed_id", "xsec_token", "content"],
+      "optional": ["tenant_id", "account_id", "comment_id", "user_id"],
+      "scope": "body/header/query"
+    },
+    {
+      "operation_id": "user_me",
+      "method": "GET",
+      "path": "/api/v1/user/me",
+      "required": [],
+      "optional": ["tenant_id", "account_id"],
+      "scope": "header/query"
+    }
+  ],
+  "openai_mcp_tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "check_login_status",
+        "description": "检查指定 tenant/account 的小红书登录状态。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string", "description": "租户 ID，可选。" },
+            "account_id": { "type": "string", "description": "账号 ID，可选。" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_login_qrcode",
+        "description": "获取指定 tenant/account 的小红书登录二维码。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string", "description": "租户 ID，可选。" },
+            "account_id": { "type": "string", "description": "账号 ID，可选。" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "delete_cookies",
+        "description": "删除指定 tenant/account 的 cookies，用于强制重新登录。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string", "description": "租户 ID，可选。" },
+            "account_id": { "type": "string", "description": "账号 ID，可选。" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "list_accounts",
+        "description": "列出当前配置的租户、账号、并发和 cookie 路径信息。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_publish_content_async",
+        "description": "提交异步图文发布任务。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "title": { "type": "string", "description": "标题。" },
+            "content": { "type": "string", "description": "正文。" },
+            "images": { "type": "array", "items": { "type": "string" }, "description": "图片 URL 或本地绝对路径数组。" },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "schedule_at": { "type": "string", "description": "RFC3339 预约发布时间。" },
+            "is_original": { "type": "boolean", "description": "是否声明原创。" },
+            "visibility": { "type": "string", "description": "可见范围，推荐使用公开可见、仅自己可见、仅互关好友可见。" },
+            "products": { "type": "array", "items": { "type": "string" }, "description": "商品搜索关键词。" },
+            "task_id": { "type": "string" },
+            "batch_id": { "type": "string" }
+          },
+          "required": ["title", "content", "images"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_publish_video_async",
+        "description": "提交异步视频发布任务。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "title": { "type": "string" },
+            "content": { "type": "string" },
+            "video": { "type": "string", "description": "本地视频绝对路径。" },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "schedule_at": { "type": "string", "description": "RFC3339 预约发布时间。" },
+            "visibility": { "type": "string", "description": "可见范围。" },
+            "products": { "type": "array", "items": { "type": "string" } },
+            "task_id": { "type": "string" },
+            "batch_id": { "type": "string" }
+          },
+          "required": ["title", "content", "video"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_publish_job_status",
+        "description": "根据 job_id 查询异步发布任务状态和最终结果。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "job_id": { "type": "string", "description": "异步发布任务 ID。" }
+          },
+          "required": ["job_id"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "list_recent_published_notes",
+        "description": "列出当前账号最近发布的笔记。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "since_time": { "type": "string", "description": "RFC3339 起始时间。" },
+            "title_keyword": { "type": "string", "description": "标题关键词过滤。" },
+            "limit": { "type": "integer", "description": "最多返回多少条。" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "verify_published_note",
+        "description": "验证已发布笔记。建议至少提供 job_id、note_id 或 feed_id+xsec_token 其中一种定位方式。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "job_id": { "type": "string" },
+            "note_id": { "type": "string" },
+            "feed_id": { "type": "string" },
+            "xsec_token": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "publish_content",
+        "description": "同步或异步发布图文。mode 不填默认为同步；mode=async 时会走异步任务提交流程。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "title": { "type": "string" },
+            "content": { "type": "string" },
+            "images": { "type": "array", "items": { "type": "string" } },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "schedule_at": { "type": "string", "description": "RFC3339 预约发布时间。" },
+            "is_original": { "type": "boolean" },
+            "visibility": { "type": "string", "description": "可见范围。" },
+            "products": { "type": "array", "items": { "type": "string" } },
+            "task_id": { "type": "string" },
+            "batch_id": { "type": "string" },
+            "mode": { "type": "string", "description": "sync 或 async。" }
+          },
+          "required": ["title", "content", "images"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "list_feeds",
+        "description": "获取推荐流笔记。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "search_feeds",
+        "description": "按关键词搜索笔记。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "keyword": { "type": "string", "description": "搜索关键词。" },
+            "filters": {
+              "type": "object",
+              "properties": {
+                "sort_by": { "type": "string", "description": "综合、最新、最多点赞、最多评论、最多收藏。" },
+                "note_type": { "type": "string", "description": "不限、视频、图文。" },
+                "publish_time": { "type": "string", "description": "不限、一天内、一周内、半年内。" },
+                "search_scope": { "type": "string", "description": "不限、已看过、未看过、已关注。" },
+                "location": { "type": "string", "description": "不限、同城、附近。" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": ["keyword"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_feed_detail",
+        "description": "获取笔记详情，可选深度抓取评论。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "feed_id": { "type": "string" },
+            "xsec_token": { "type": "string" },
+            "load_all_comments": { "type": "boolean" },
+            "limit": { "type": "integer", "description": "父评论上限。" },
+            "click_more_replies": { "type": "boolean" },
+            "reply_limit": { "type": "integer", "description": "回复阈值。" },
+            "scroll_speed": { "type": "string", "description": "slow、normal、fast。" }
+          },
+          "required": ["feed_id", "xsec_token"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "user_profile",
+        "description": "根据 user_id 和 xsec_token 获取用户资料。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "user_id": { "type": "string" },
+            "xsec_token": { "type": "string" }
+          },
+          "required": ["user_id", "xsec_token"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "post_comment_to_feed",
+        "description": "在指定笔记下发表评论。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "feed_id": { "type": "string" },
+            "xsec_token": { "type": "string" },
+            "content": { "type": "string" }
+          },
+          "required": ["feed_id", "xsec_token", "content"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "reply_comment_in_feed",
+        "description": "回复评论。comment_id 和 user_id 至少提供一个。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "feed_id": { "type": "string" },
+            "xsec_token": { "type": "string" },
+            "comment_id": { "type": "string" },
+            "user_id": { "type": "string" },
+            "content": { "type": "string" }
+          },
+          "required": ["feed_id", "xsec_token", "content"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "publish_with_video",
+        "description": "同步或异步发布视频。mode 不填默认为同步；mode=async 时会走异步任务提交流程。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "title": { "type": "string" },
+            "content": { "type": "string" },
+            "video": { "type": "string", "description": "本地视频绝对路径。" },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "schedule_at": { "type": "string", "description": "RFC3339 预约发布时间。" },
+            "visibility": { "type": "string" },
+            "products": { "type": "array", "items": { "type": "string" } },
+            "task_id": { "type": "string" },
+            "batch_id": { "type": "string" },
+            "mode": { "type": "string", "description": "sync 或 async。" }
+          },
+          "required": ["title", "content", "video"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "like_feed",
+        "description": "点赞或取消点赞笔记。unlike=false 表示点赞，true 表示取消点赞。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "feed_id": { "type": "string" },
+            "xsec_token": { "type": "string" },
+            "unlike": { "type": "boolean" }
+          },
+          "required": ["feed_id", "xsec_token"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "favorite_feed",
+        "description": "收藏或取消收藏笔记。unfavorite=false 表示收藏，true 表示取消收藏。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "feed_id": { "type": "string" },
+            "xsec_token": { "type": "string" },
+            "unfavorite": { "type": "boolean" }
+          },
+          "required": ["feed_id", "xsec_token"],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "openai_http_tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "http_health_check",
+        "description": "调用 GET /health 做服务健康检查。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_check_login_status",
+        "description": "调用 GET /api/v1/login/status 检查登录状态。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_get_login_qrcode",
+        "description": "调用 GET /api/v1/login/qrcode 获取登录二维码。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_delete_cookies",
+        "description": "调用 DELETE /api/v1/login/cookies 删除 cookies。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_list_accounts",
+        "description": "调用 GET /api/v1/accounts 获取账号列表和并发状态。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_submit_publish_content_async",
+        "description": "调用 POST /api/v1/publish_async 提交异步图文发布任务。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "title": { "type": "string" },
+            "content": { "type": "string" },
+            "images": { "type": "array", "items": { "type": "string" } },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "schedule_at": { "type": "string" },
+            "is_original": { "type": "boolean" },
+            "visibility": { "type": "string" },
+            "products": { "type": "array", "items": { "type": "string" } },
+            "task_id": { "type": "string" },
+            "batch_id": { "type": "string" }
+          },
+          "required": ["title", "content", "images"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_submit_publish_video_async",
+        "description": "调用 POST /api/v1/publish_video_async 提交异步视频发布任务。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "title": { "type": "string" },
+            "content": { "type": "string" },
+            "video": { "type": "string" },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "schedule_at": { "type": "string" },
+            "visibility": { "type": "string" },
+            "products": { "type": "array", "items": { "type": "string" } },
+            "task_id": { "type": "string" },
+            "batch_id": { "type": "string" }
+          },
+          "required": ["title", "content", "video"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_get_publish_job_status",
+        "description": "调用 GET /api/v1/publish/jobs/{job_id} 查询异步发布任务状态。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "job_id": { "type": "string" }
+          },
+          "required": ["job_id"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_verify_published_note_get",
+        "description": "调用 GET /api/v1/publish/verify 验证已发布笔记。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "job_id": { "type": "string" },
+            "note_id": { "type": "string" },
+            "feed_id": { "type": "string" },
+            "xsec_token": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_verify_published_note_post",
+        "description": "调用 POST /api/v1/publish/verify 验证已发布笔记。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "job_id": { "type": "string" },
+            "note_id": { "type": "string" },
+            "feed_id": { "type": "string" },
+            "xsec_token": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_publish_content",
+        "description": "调用 POST /api/v1/publish 发布图文。mode=async 时会转成异步发布。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "title": { "type": "string" },
+            "content": { "type": "string" },
+            "images": { "type": "array", "items": { "type": "string" } },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "schedule_at": { "type": "string" },
+            "is_original": { "type": "boolean" },
+            "visibility": { "type": "string" },
+            "products": { "type": "array", "items": { "type": "string" } },
+            "task_id": { "type": "string" },
+            "batch_id": { "type": "string" },
+            "mode": { "type": "string" }
+          },
+          "required": ["title", "content", "images"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_publish_video",
+        "description": "调用 POST /api/v1/publish_video 发布视频。mode=async 时会转成异步发布。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "title": { "type": "string" },
+            "content": { "type": "string" },
+            "video": { "type": "string" },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "schedule_at": { "type": "string" },
+            "visibility": { "type": "string" },
+            "products": { "type": "array", "items": { "type": "string" } },
+            "task_id": { "type": "string" },
+            "batch_id": { "type": "string" },
+            "mode": { "type": "string" }
+          },
+          "required": ["title", "content", "video"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_list_recent_published_notes_get",
+        "description": "调用 GET /api/v1/notes/recent 列出最近发布的笔记。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "since_time": { "type": "string" },
+            "title_keyword": { "type": "string" },
+            "limit": { "type": "integer" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_list_recent_published_notes_post",
+        "description": "调用 POST /api/v1/notes/recent 列出最近发布的笔记。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "since_time": { "type": "string" },
+            "title_keyword": { "type": "string" },
+            "limit": { "type": "integer" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_list_feeds",
+        "description": "调用 GET /api/v1/feeds/list 获取推荐流。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_search_feeds_get",
+        "description": "调用 GET /api/v1/feeds/search 搜索笔记。GET 版本只支持 keyword 和账号作用域。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "keyword": { "type": "string" }
+          },
+          "required": ["keyword"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_search_feeds_post",
+        "description": "调用 POST /api/v1/feeds/search 搜索笔记，支持 filters。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "keyword": { "type": "string" },
+            "filters": {
+              "type": "object",
+              "properties": {
+                "sort_by": { "type": "string" },
+                "note_type": { "type": "string" },
+                "publish_time": { "type": "string" },
+                "search_scope": { "type": "string" },
+                "location": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": ["keyword"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_get_feed_detail",
+        "description": "调用 POST /api/v1/feeds/detail 获取笔记详情和评论。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "feed_id": { "type": "string" },
+            "xsec_token": { "type": "string" },
+            "load_all_comments": { "type": "boolean" },
+            "comment_config": {
+              "type": "object",
+              "properties": {
+                "click_more_replies": { "type": "boolean" },
+                "max_replies_threshold": { "type": "integer" },
+                "max_comment_items": { "type": "integer" },
+                "scroll_speed": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": ["feed_id", "xsec_token"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_user_profile",
+        "description": "调用 POST /api/v1/user/profile 获取指定用户主页。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "user_id": { "type": "string" },
+            "xsec_token": { "type": "string" }
+          },
+          "required": ["user_id", "xsec_token"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_post_comment",
+        "description": "调用 POST /api/v1/feeds/comment 发表评论。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "feed_id": { "type": "string" },
+            "xsec_token": { "type": "string" },
+            "content": { "type": "string" }
+          },
+          "required": ["feed_id", "xsec_token", "content"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_reply_comment",
+        "description": "调用 POST /api/v1/feeds/comment/reply 回复评论。comment_id 和 user_id 至少提供一个。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "feed_id": { "type": "string" },
+            "xsec_token": { "type": "string" },
+            "comment_id": { "type": "string" },
+            "user_id": { "type": "string" },
+            "content": { "type": "string" }
+          },
+          "required": ["feed_id", "xsec_token", "content"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "http_user_me",
+        "description": "调用 GET /api/v1/user/me 获取当前登录用户信息。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tenant_id": { "type": "string" },
+            "account_id": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

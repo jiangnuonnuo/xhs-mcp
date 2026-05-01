@@ -58,7 +58,9 @@ func (p *PublishAction) PublishVideo(ctx context.Context, content PublishVideoCo
 		return nil, errors.New("视频不能为空")
 	}
 
-	page := p.page.Context(ctx)
+	_ = ctx
+	page := p.page.Timeout(12 * time.Minute)
+	defer page.CancelTimeout()
 
 	if err := uploadVideo(page, content.VideoPath); err != nil {
 		return nil, errors.Wrap(err, "小红书上传视频失败")

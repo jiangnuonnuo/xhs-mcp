@@ -1,0 +1,975 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "xiaohongshuritter Gateway Import API",
+    "description": "Gateway-focused OpenAPI for ai-mcp-gateway. This file is intentionally designed around the gateway's current single-root-object import and GET/POST forwarding behavior.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:18060",
+      "description": "Local xiaohongshuritter service"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "description": "Use an empty root object to satisfy ai-mcp-gateway GET mapping.",
+        "operationId": "healthCheck",
+        "parameters": [
+          {
+            "name": "healthQuery",
+            "in": "query",
+            "required": true,
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/EmptyQuery"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts": {
+      "get": {
+        "summary": "List configured accounts",
+        "description": "Returns configured tenants/accounts and current runtime state. Use an empty root object to satisfy ai-mcp-gateway GET mapping.",
+        "operationId": "listAccounts",
+        "parameters": [
+          {
+            "name": "accountsQuery",
+            "in": "query",
+            "required": true,
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/EmptyQuery"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/login/status": {
+      "get": {
+        "summary": "Check login status",
+        "description": "Checks whether the specified tenant/account is logged in.",
+        "operationId": "checkLoginStatus",
+        "parameters": [
+          {
+            "name": "loginStatusQuery",
+            "in": "query",
+            "required": true,
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/AccountScopedQuery"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/login/qrcode": {
+      "get": {
+        "summary": "Get login QR code",
+        "description": "Fetches login QR code for the specified tenant/account.",
+        "operationId": "getLoginQrcode",
+        "parameters": [
+          {
+            "name": "loginQrcodeQuery",
+            "in": "query",
+            "required": true,
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/AccountScopedQuery"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feeds/list": {
+      "get": {
+        "summary": "List recommended feeds",
+        "description": "Returns recommended feed content for the specified tenant/account.",
+        "operationId": "listFeeds",
+        "parameters": [
+          {
+            "name": "listFeedsQuery",
+            "in": "query",
+            "required": true,
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/AccountScopedQuery"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/me": {
+      "get": {
+        "summary": "Get current logged-in profile",
+        "description": "Returns profile information for the current tenant/account session.",
+        "operationId": "getMyProfile",
+        "parameters": [
+          {
+            "name": "myProfileQuery",
+            "in": "query",
+            "required": true,
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/AccountScopedQuery"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/publish": {
+      "post": {
+        "summary": "Publish image note",
+        "description": "Publishes a Xiaohongshu image note.",
+        "operationId": "publishContent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/publish_async": {
+      "post": {
+        "summary": "Submit async image publish job",
+        "description": "Creates an asynchronous image publish job.",
+        "operationId": "submitPublishContentAsync",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/publish_video": {
+      "post": {
+        "summary": "Publish video note",
+        "description": "Publishes a Xiaohongshu video note.",
+        "operationId": "publishWithVideo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishVideoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/publish_video_async": {
+      "post": {
+        "summary": "Submit async video publish job",
+        "description": "Creates an asynchronous video publish job.",
+        "operationId": "submitPublishVideoAsync",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishVideoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/publish/verify": {
+      "post": {
+        "summary": "Verify published note",
+        "description": "Verifies whether a published note is visible or traceable by job id, note id, or feed id/xsec token.",
+        "operationId": "verifyPublishedNote",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyPublishedNoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notes/recent": {
+      "post": {
+        "summary": "List recent published notes",
+        "description": "Lists recently published notes for the specified tenant/account.",
+        "operationId": "listRecentPublishedNotes",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecentPublishedNotesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feeds/search": {
+      "post": {
+        "summary": "Search feeds",
+        "description": "Searches Xiaohongshu feeds by keyword and optional filters.",
+        "operationId": "searchFeeds",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchFeedsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feeds/detail": {
+      "post": {
+        "summary": "Get feed detail",
+        "description": "Returns feed detail and optional comment loading configuration.",
+        "operationId": "getFeedDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedDetailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/profile": {
+      "post": {
+        "summary": "Get target user profile",
+        "description": "Returns profile data for a specified Xiaohongshu user.",
+        "operationId": "userProfile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feeds/comment": {
+      "post": {
+        "summary": "Post comment to feed",
+        "description": "Posts a comment to a specified feed.",
+        "operationId": "postCommentToFeed",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostCommentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feeds/comment/reply": {
+      "post": {
+        "summary": "Reply to a comment",
+        "description": "Replies to a specified comment or user in a feed.",
+        "operationId": "replyCommentInFeed",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyCommentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EmptyQuery": {
+        "type": "object",
+        "description": "Pass an empty object because ai-mcp-gateway GET forwarding expects one root object.",
+        "additionalProperties": false
+      },
+      "AccountScopedQuery": {
+        "type": "object",
+        "description": "Tenant/account selector for GET endpoints.",
+        "required": [
+          "tenant_id",
+          "account_id"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "Tenant id, for example default."
+          },
+          "account_id": {
+            "type": "string",
+            "description": "Account id, for example main."
+          }
+        },
+        "additionalProperties": false
+      },
+      "PublishRequest": {
+        "type": "object",
+        "description": "Publish an image note.",
+        "required": [
+          "tenant_id",
+          "account_id",
+          "title",
+          "content",
+          "images"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "Tenant id."
+          },
+          "account_id": {
+            "type": "string",
+            "description": "Account id."
+          },
+          "title": {
+            "type": "string",
+            "description": "Note title."
+          },
+          "content": {
+            "type": "string",
+            "description": "Note content."
+          },
+          "images": {
+            "type": "array",
+            "description": "Remote URLs or absolute local image paths."
+          },
+          "tags": {
+            "type": "array",
+            "description": "Optional topic tags."
+          },
+          "schedule_at": {
+            "type": "string",
+            "description": "Optional RFC3339 scheduled publish time."
+          },
+          "is_original": {
+            "type": "boolean",
+            "description": "Whether the content is original."
+          },
+          "visibility": {
+            "type": "string",
+            "description": "Visibility, such as 公开可见, 仅自己可见, 仅互关好友可见."
+          },
+          "products": {
+            "type": "array",
+            "description": "Optional product keywords."
+          },
+          "task_id": {
+            "type": "string",
+            "description": "Optional task id."
+          },
+          "batch_id": {
+            "type": "string",
+            "description": "Optional batch id."
+          },
+          "mode": {
+            "type": "string",
+            "description": "Optional mode: sync or async."
+          }
+        },
+        "additionalProperties": false
+      },
+      "PublishVideoRequest": {
+        "type": "object",
+        "description": "Publish a video note.",
+        "required": [
+          "tenant_id",
+          "account_id",
+          "title",
+          "content",
+          "video"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "Tenant id."
+          },
+          "account_id": {
+            "type": "string",
+            "description": "Account id."
+          },
+          "title": {
+            "type": "string",
+            "description": "Note title."
+          },
+          "content": {
+            "type": "string",
+            "description": "Note content."
+          },
+          "video": {
+            "type": "string",
+            "description": "Absolute local video path."
+          },
+          "tags": {
+            "type": "array",
+            "description": "Optional topic tags."
+          },
+          "schedule_at": {
+            "type": "string",
+            "description": "Optional RFC3339 scheduled publish time."
+          },
+          "visibility": {
+            "type": "string",
+            "description": "Visibility, such as 公开可见, 仅自己可见, 仅互关好友可见."
+          },
+          "products": {
+            "type": "array",
+            "description": "Optional product keywords."
+          },
+          "task_id": {
+            "type": "string",
+            "description": "Optional task id."
+          },
+          "batch_id": {
+            "type": "string",
+            "description": "Optional batch id."
+          },
+          "mode": {
+            "type": "string",
+            "description": "Optional mode: sync or async."
+          }
+        },
+        "additionalProperties": false
+      },
+      "VerifyPublishedNoteRequest": {
+        "type": "object",
+        "description": "Verify a published note. Provide at least one of job_id, note_id, or feed_id with xsec_token.",
+        "required": [
+          "tenant_id",
+          "account_id"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "Tenant id."
+          },
+          "account_id": {
+            "type": "string",
+            "description": "Account id."
+          },
+          "job_id": {
+            "type": "string",
+            "description": "Publish job id."
+          },
+          "note_id": {
+            "type": "string",
+            "description": "Note id."
+          },
+          "feed_id": {
+            "type": "string",
+            "description": "Feed id."
+          },
+          "xsec_token": {
+            "type": "string",
+            "description": "Feed xsec token."
+          }
+        },
+        "additionalProperties": false
+      },
+      "RecentPublishedNotesRequest": {
+        "type": "object",
+        "description": "Query recently published notes.",
+        "required": [
+          "tenant_id",
+          "account_id"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "Tenant id."
+          },
+          "account_id": {
+            "type": "string",
+            "description": "Account id."
+          },
+          "since_time": {
+            "type": "string",
+            "description": "Optional RFC3339 lower bound."
+          },
+          "title_keyword": {
+            "type": "string",
+            "description": "Optional title keyword filter."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum notes to return."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchFilters": {
+        "type": "object",
+        "description": "Optional search filters.",
+        "properties": {
+          "sort_by": {
+            "type": "string",
+            "description": "综合, 最新, 最多点赞, 最多评论, 最多收藏."
+          },
+          "note_type": {
+            "type": "string",
+            "description": "不限, 视频, 图文."
+          },
+          "publish_time": {
+            "type": "string",
+            "description": "不限, 一天内, 一周内, 半年内."
+          },
+          "search_scope": {
+            "type": "string",
+            "description": "不限, 已看过, 未看过, 已关注."
+          },
+          "location": {
+            "type": "string",
+            "description": "不限, 同城, 附近."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchFeedsRequest": {
+        "type": "object",
+        "description": "Search feeds by keyword.",
+        "required": [
+          "tenant_id",
+          "account_id",
+          "keyword"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "Tenant id."
+          },
+          "account_id": {
+            "type": "string",
+            "description": "Account id."
+          },
+          "keyword": {
+            "type": "string",
+            "description": "Search keyword."
+          },
+          "filters": {
+            "$ref": "#/components/schemas/SearchFilters"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CommentLoadConfig": {
+        "type": "object",
+        "description": "Optional comment loading behavior.",
+        "properties": {
+          "click_more_replies": {
+            "type": "boolean",
+            "description": "Whether to expand more replies."
+          },
+          "max_replies_threshold": {
+            "type": "integer",
+            "description": "Skip reply thread threshold."
+          },
+          "max_comment_items": {
+            "type": "integer",
+            "description": "Maximum parent comments to load."
+          },
+          "scroll_speed": {
+            "type": "string",
+            "description": "slow, normal, or fast."
+          }
+        },
+        "additionalProperties": false
+      },
+      "FeedDetailRequest": {
+        "type": "object",
+        "description": "Get feed detail and optional comments.",
+        "required": [
+          "tenant_id",
+          "account_id",
+          "feed_id",
+          "xsec_token"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "Tenant id."
+          },
+          "account_id": {
+            "type": "string",
+            "description": "Account id."
+          },
+          "feed_id": {
+            "type": "string",
+            "description": "Feed id."
+          },
+          "xsec_token": {
+            "type": "string",
+            "description": "Feed xsec token."
+          },
+          "load_all_comments": {
+            "type": "boolean",
+            "description": "Whether to load all comments."
+          },
+          "comment_config": {
+            "$ref": "#/components/schemas/CommentLoadConfig"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserProfileRequest": {
+        "type": "object",
+        "description": "Get a target user profile.",
+        "required": [
+          "tenant_id",
+          "account_id",
+          "user_id",
+          "xsec_token"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "Tenant id."
+          },
+          "account_id": {
+            "type": "string",
+            "description": "Account id."
+          },
+          "user_id": {
+            "type": "string",
+            "description": "Target user id."
+          },
+          "xsec_token": {
+            "type": "string",
+            "description": "User xsec token."
+          }
+        },
+        "additionalProperties": false
+      },
+      "PostCommentRequest": {
+        "type": "object",
+        "description": "Post a comment to a feed.",
+        "required": [
+          "tenant_id",
+          "account_id",
+          "feed_id",
+          "xsec_token",
+          "content"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "Tenant id."
+          },
+          "account_id": {
+            "type": "string",
+            "description": "Account id."
+          },
+          "feed_id": {
+            "type": "string",
+            "description": "Feed id."
+          },
+          "xsec_token": {
+            "type": "string",
+            "description": "Feed xsec token."
+          },
+          "content": {
+            "type": "string",
+            "description": "Comment content."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReplyCommentRequest": {
+        "type": "object",
+        "description": "Reply to a comment. Provide at least one of comment_id or user_id.",
+        "required": [
+          "tenant_id",
+          "account_id",
+          "feed_id",
+          "xsec_token",
+          "content"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "Tenant id."
+          },
+          "account_id": {
+            "type": "string",
+            "description": "Account id."
+          },
+          "feed_id": {
+            "type": "string",
+            "description": "Feed id."
+          },
+          "xsec_token": {
+            "type": "string",
+            "description": "Feed xsec token."
+          },
+          "comment_id": {
+            "type": "string",
+            "description": "Target comment id."
+          },
+          "user_id": {
+            "type": "string",
+            "description": "Target user id."
+          },
+          "content": {
+            "type": "string",
+            "description": "Reply content."
+          }
+        },
+        "additionalProperties": false
+      },
+      "GenericSuccessResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

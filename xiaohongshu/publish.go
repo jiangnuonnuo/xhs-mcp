@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"math/rand"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -56,9 +57,16 @@ func NewPublishImageAction(page *rod.Page) (*PublishAction, error) {
 	}
 	time.Sleep(1 * time.Second)
 
-	if err := mustClickPublishTab(pp, "上传图文"); err != nil {
-		logrus.Errorf("点击上传图文 TAB 失败: %v", err)
-		return nil, err
+	if !isImageComposerReady(pp) {
+		if err := mustClickPublishTab(pp, "上传图文"); err != nil {
+			logrus.Errorf("点击上传图文 TAB 失败: %v", err)
+			return nil, err
+		}
+		if err := waitForImageUploadReady(pp); err != nil {
+			dumpPublishTabDebug(pp, "image-upload-ready", err)
+			logrus.Errorf("等待图文上传页就绪失败: %v", err)
+			return nil, err
+		}
 	}
 
 	time.Sleep(1 * time.Second)
@@ -68,15 +76,95 @@ func NewPublishImageAction(page *rod.Page) (*PublishAction, error) {
 	}, nil
 }
 
+func waitForImageComposerReady(page *rod.Page) error {
+	deadline := time.Now().Add(20 * time.Second)
+	for time.Now().Before(deadline) {
+		if isImageComposerReady(page) {
+			return nil
+		}
+
+		time.Sleep(250 * time.Millisecond)
+	}
+
+	return errors.New("图文编辑器未在预期时间内出现")
+}
+
+func waitForImageUploadReady(page *rod.Page) error {
+	deadline := time.Now().Add(20 * time.Second)
+	for time.Now().Before(deadline) {
+		if isImageUploadReady(page) || isImageComposerReady(page) {
+			return nil
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+
+	return errors.New("图文上传页未在预期时间内出现")
+}
+
+func isImageComposerReady(page *rod.Page) bool {
+	titleReady := hasVisibleElement(page, []string{
+		`div.d-input input`,
+		`input[placeholder*="填写标题"]`,
+		`.edit-container input.d-text`,
+	})
+	contentReady := hasVisibleElement(page, []string{
+		`.ql-editor`,
+		`.tiptap.ProseMirror`,
+		`div[contenteditable="true"][role="textbox"]`,
+	})
+
+	if titleReady && contentReady {
+		return true
+	}
+
+	return hasVisibleElement(page, []string{
+		`.publish-page-content-base`,
+		`.edit-container`,
+	})
+}
+
+func hasVisibleElement(page *rod.Page, selectors []string) bool {
+	for _, selector := range selectors {
+		probe := page.Timeout(1200 * time.Millisecond)
+		elem, err := probe.Element(selector)
+		if err == nil && elem != nil {
+			visible := isElementVisible(elem)
+			probe.CancelTimeout()
+			if visible {
+				return true
+			}
+			continue
+		}
+		probe.CancelTimeout()
+	}
+	return false
+}
+
+func isImageUploadReady(page *rod.Page) bool {
+	return hasVisibleElement(page, []string{
+		`input.upload-input[accept*=".jpg"]`,
+		`input[type="file"][accept*=".jpg"]`,
+		`.image-upload-buttons`,
+		`.text2image-button`,
+	})
+}
+
 func (p *PublishAction) Publish(ctx context.Context, content PublishImageContent) (*PublishArtifacts, error) {
 	if len(content.ImagePaths) == 0 {
 		return nil, errors.New("图片不能为空")
 	}
 
-	page := p.page.Context(ctx)
+	_ = ctx
+	page := p.page.Timeout(8 * time.Minute)
+	defer page.CancelTimeout()
 
 	if err := uploadImages(page, content.ImagePaths); err != nil {
 		return nil, errors.Wrap(err, "小红书上传图片失败")
+	}
+
+	if err := waitForImageComposerReady(page); err != nil {
+		dumpPublishTabDebug(page, "image-composer-after-upload", err)
+		return nil, errors.Wrap(err, "图片上传后未进入图文编辑器")
 	}
 
 	tags := content.Tags
@@ -119,11 +207,13 @@ func clickEmptyPosition(page *rod.Page) {
 func mustClickPublishTab(page *rod.Page, tabname string) error {
 	page.MustElement(`div.upload-content`).MustWaitVisible()
 
-	deadline := time.Now().Add(15 * time.Second)
+	deadline := time.Now().Add(20 * time.Second)
+	var lastErr error
 	for time.Now().Before(deadline) {
 		tab, blocked, err := getTabElement(page, tabname)
 		if err != nil {
 			logrus.Warnf("获取发布 TAB 元素失败: %v", err)
+			lastErr = err
 			time.Sleep(200 * time.Millisecond)
 			continue
 		}
@@ -133,31 +223,41 @@ func mustClickPublishTab(page *rod.Page, tabname string) error {
 			continue
 		}
 
+		if err := tab.ScrollIntoView(); err != nil {
+			logrus.Debugf("滚动发布 TAB 失败: %v", err)
+		}
+
 		if blocked {
 			logrus.Info("发布 TAB 被遮挡，尝试移除遮挡")
 			removePopCover(page)
-			time.Sleep(200 * time.Millisecond)
-			continue
 		}
 
-		if err := tab.Click(proto.InputMouseButtonLeft, 1); err != nil {
+		if err := clickPublishTab(tab); err != nil {
+			lastErr = err
 			logrus.Warnf("点击发布 TAB 失败: %v", err)
-			time.Sleep(200 * time.Millisecond)
+			time.Sleep(300 * time.Millisecond)
 			continue
 		}
 
 		return nil
 	}
 
+	dumpPublishTabDebug(page, tabname, lastErr)
+	if lastErr != nil {
+		return errors.Wrapf(lastErr, "无法点击发布 TAB - %s", tabname)
+	}
 	return errors.Errorf("没有找到发布 TAB - %s", tabname)
 }
 
 func getTabElement(page *rod.Page, tabname string) (*rod.Element, bool, error) {
-	elems, err := page.Elements("div.creator-tab")
+	elems, err := page.Elements("div.creator-tab, [class*='creator-tab'], [role='tab'], button")
 	if err != nil {
 		return nil, false, err
 	}
 
+	expectedText := normalizeTabText(tabname)
+	var fallback *rod.Element
+	var fallbackBlocked bool
 	for _, elem := range elems {
 		if !isElementVisible(elem) {
 			continue
@@ -169,7 +269,7 @@ func getTabElement(page *rod.Page, tabname string) (*rod.Element, bool, error) {
 			continue
 		}
 
-		if strings.TrimSpace(text) != tabname {
+		if !strings.Contains(normalizeTabText(text), expectedText) {
 			continue
 		}
 
@@ -178,10 +278,108 @@ func getTabElement(page *rod.Page, tabname string) (*rod.Element, bool, error) {
 			return nil, false, err
 		}
 
-		return elem, blocked, nil
+		if !blocked {
+			return elem, false, nil
+		}
+		if fallback == nil {
+			fallback = elem
+			fallbackBlocked = true
+		}
 	}
 
-	return nil, false, nil
+	return fallback, fallbackBlocked, nil
+}
+
+func clickPublishTab(tab *rod.Element) error {
+	if err := clickPublishTabJS(tab); err == nil {
+		return nil
+	}
+
+	shortClick := tab.Timeout(2 * time.Second)
+	defer shortClick.CancelTimeout()
+	if err := shortClick.Click(proto.InputMouseButtonLeft, 1); err == nil {
+		return nil
+	} else {
+		logrus.Warnf("鼠标点击发布 TAB 失败: %v", err)
+	}
+
+	return clickPublishTabJS(tab)
+}
+
+func clickPublishTabJS(tab *rod.Element) error {
+	shortEval := tab.Timeout(2 * time.Second)
+	defer shortEval.CancelTimeout()
+
+	if _, err := shortEval.Eval(`() => {
+		const nodes = [
+			this,
+			this.querySelector('[role="tab"]'),
+			this.querySelector('button'),
+			this.querySelector('span')
+		].filter(Boolean);
+		for (const node of nodes) {
+			node.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true, composed: true }));
+			node.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, composed: true }));
+			node.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, composed: true }));
+			node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true }));
+			if (typeof node.click === 'function') {
+				node.click();
+			}
+		}
+		return true;
+	}`); err != nil {
+		return errors.Wrap(err, "脚本点击发布 TAB 失败")
+	}
+
+	return nil
+}
+
+func normalizeTabText(text string) string {
+	replacer := strings.NewReplacer(" ", "", "\n", "", "\t", "", "\r", "")
+	return replacer.Replace(strings.TrimSpace(text))
+}
+
+func dumpPublishTabDebug(page *rod.Page, tabname string, lastErr error) {
+	debugDir := filepath.Join("debug", "publish")
+	if err := os.MkdirAll(debugDir, 0o755); err != nil {
+		logrus.Warnf("创建发布调试目录失败: %v", err)
+		return
+	}
+
+	baseName := "publish-tab-" + normalizeTabText(tabname) + "-" + time.Now().Format("20060102-150405")
+	htmlPath := filepath.Join(debugDir, baseName+".html")
+	screenshotPath := filepath.Join(debugDir, baseName+".png")
+
+	if html, err := page.HTML(); err != nil {
+		logrus.Warnf("导出发布页 HTML 失败: %v", err)
+	} else if err := os.WriteFile(htmlPath, []byte(html), 0o644); err != nil {
+		logrus.Warnf("写入发布页 HTML 失败: %v", err)
+	}
+
+	func() {
+		defer func() {
+			if r := recover(); r != nil {
+				logrus.Warnf("导出发布页截图失败: %v", r)
+			}
+		}()
+		page.MustScreenshot(screenshotPath)
+	}()
+
+	if lastErr != nil {
+		logrus.WithFields(logrus.Fields{
+			"tab":        tabname,
+			"html_path":  htmlPath,
+			"image_path": screenshotPath,
+			"last_error": lastErr.Error(),
+		}).Error("发布 TAB 调试快照已导出")
+		return
+	}
+
+	logrus.WithFields(logrus.Fields{
+		"tab":        tabname,
+		"html_path":  htmlPath,
+		"image_path": screenshotPath,
+	}).Error("发布 TAB 调试快照已导出")
 }
 
 func isElementBlocked(elem *rod.Element) (bool, error) {
@@ -216,20 +414,15 @@ func uploadImages(page *rod.Page, imagesPaths []string) error {
 
 	// 逐张上传：每张上传后等待预览出现，再上传下一张
 	for i, path := range validPaths {
-		selector := `input[type="file"]`
-		if i == 0 {
-			selector = ".upload-input"
-		}
-
-		uploadInput, err := page.Element(selector)
+		uploadInput, selector, err := findImageUploadInput(page)
 		if err != nil {
 			return errors.Wrapf(err, "查找上传输入框失败(第%d张)", i+1)
 		}
 		if err := uploadInput.SetFiles([]string{path}); err != nil {
-			return errors.Wrapf(err, "上传第%d张图片失败", i+1)
+			return errors.Wrapf(err, "上传第%d张图片失败(selector=%s)", i+1, selector)
 		}
 
-		slog.Info("图片已提交上传", "index", i+1, "path", path)
+		slog.Info("图片已提交上传", "index", i+1, "path", path, "selector", selector)
 
 		// 等待当前图片上传完成（预览元素数量达到 i+1），最多等 60 秒
 		if err := waitForUploadComplete(page, i+1); err != nil {
@@ -239,6 +432,33 @@ func uploadImages(page *rod.Page, imagesPaths []string) error {
 	}
 
 	return nil
+}
+
+func findImageUploadInput(page *rod.Page) (*rod.Element, string, error) {
+	candidates := []string{
+		`input.upload-input[accept*=".jpg"]`,
+		`input[type="file"][accept*=".jpg"]`,
+		`input[type="file"]`,
+		`.upload-input`,
+	}
+
+	for _, selector := range candidates {
+		elems, err := page.Elements(selector)
+		if err != nil || len(elems) == 0 {
+			continue
+		}
+
+		for _, elem := range elems {
+			if !isElementVisible(elem) {
+				continue
+			}
+			return elem, selector, nil
+		}
+
+		return elems[0], selector, nil
+	}
+
+	return nil, "", errors.New("未找到图片上传输入框")
 }
 
 // waitForUploadComplete 等待第 expectedCount 张图片上传完成，最多等 60 秒
@@ -273,7 +493,7 @@ func waitForUploadComplete(page *rod.Page, expectedCount int) error {
 }
 
 func submitPublish(page *rod.Page, title, content string, tags []string, scheduleTime *time.Time, isOriginal bool, visibility string, products []string) (*PublishArtifacts, error) {
-	titleElem, err := page.Element("div.d-input input")
+	titleElem, err := findTitleInput(page)
 	if err != nil {
 		return nil, errors.Wrap(err, "查找标题输入框失败")
 	}
@@ -422,6 +642,14 @@ func getContentElement(page *rod.Page) (*rod.Element, bool) {
 
 	page.Race().
 		Element("div.ql-editor").MustHandle(func(e *rod.Element) {
+		foundElement = e
+		found = true
+	}).
+		Element(`div[contenteditable="true"][role="textbox"]`).MustHandle(func(e *rod.Element) {
+		foundElement = e
+		found = true
+	}).
+		Element(".tiptap.ProseMirror").MustHandle(func(e *rod.Element) {
 		foundElement = e
 		found = true
 	}).
@@ -576,28 +804,46 @@ func findTextboxParent(elem *rod.Element) *rod.Element {
 
 // isElementVisible 检查元素是否可见
 func isElementVisible(elem *rod.Element) bool {
+	result, err := elem.Eval(`() => {
+		const style = window.getComputedStyle(this);
+		const rect = this.getBoundingClientRect();
+		const width = window.innerWidth || document.documentElement.clientWidth || 0;
+		const height = window.innerHeight || document.documentElement.clientHeight || 0;
+		const inViewport = rect.width > 0 && rect.height > 0 &&
+			rect.right > 0 && rect.bottom > 0 &&
+			rect.left < width && rect.top < height;
+		return style.display !== 'none' &&
+			style.visibility !== 'hidden' &&
+			style.opacity !== '0' &&
+			!this.hidden &&
+			inViewport;
+	}`)
+	if err != nil {
+		slog.Warn("无法获取元素可见性", "error", err)
+		return false
+	}
 
-	// 检查是否有隐藏样式
-	style, err := elem.Attribute("style")
-	if err == nil && style != nil {
-		styleStr := *style
+	return result.Value.Bool()
+}
 
-		if strings.Contains(styleStr, "left: -9999px") ||
-			strings.Contains(styleStr, "top: -9999px") ||
-			strings.Contains(styleStr, "position: absolute; left: -9999px") ||
-			strings.Contains(styleStr, "display: none") ||
-			strings.Contains(styleStr, "visibility: hidden") {
-			return false
+func findTitleInput(page *rod.Page) (*rod.Element, error) {
+	candidates := []string{
+		`div.d-input input`,
+		`input[placeholder*="填写标题"]`,
+		`.edit-container input.d-text`,
+	}
+
+	for _, selector := range candidates {
+		elem, err := page.Element(selector)
+		if err != nil || elem == nil {
+			continue
+		}
+		if isElementVisible(elem) {
+			return elem, nil
 		}
 	}
 
-	visible, err := elem.Visible()
-	if err != nil {
-		slog.Warn("无法获取元素可见性", "error", err)
-		return true
-	}
-
-	return visible
+	return nil, errors.New("未找到标题输入框")
 }
 
 // setVisibility 设置可见范围

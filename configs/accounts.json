@@ -1,0 +1,22 @@
+{
+  "default_tenant": "default",
+  "default_account": "main",
+  "global_max_concurrency": 12,
+  "acquire_timeout_seconds": 180,
+  "tenants": [
+    {
+      "id": "default",
+      "name": "Default Tenant",
+      "default_account": "main",
+      "accounts": [
+        {
+          "id": "main",
+          "name": "Main Account",
+          "cookie_path": "./data/default/main/cookies.json",
+          "max_concurrency": 3,
+          "headless": true
+        }
+      ]
+    }
+  ]
+}

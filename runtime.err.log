@@ -1,0 +1,34 @@
+time="2026-05-01T15:31:57+08:00" level=info msg="account manager initialized" account_concurrency=3 account_runtime_size=1 config_path="F:\\java\\code\\MCP\\xiaohongshuritter\\configs\\accounts.json" default_account=main default_tenant=default global_concurrency=12
+time="2026-05-01T15:31:57+08:00" level=info msg="Registered 19 MCP tools"
+time="2026-05-01T15:31:57+08:00" level=info msg="MCP Server initialized"
+time="2026-05-01T15:31:57+08:00" level=info msg="启动 HTTP 服务器: :18060"
+time="2026-05-01T15:32:03+08:00" level=info msg="GET /health system 200"
+time="2026-05-01T15:32:14+08:00" level=info msg="GET /health system 200"
+time="2026-05-01T15:32:27+08:00" level=info msg="POST /api/v1/publish_async default/main 200"
+time="2026-05-01T15:32:32+08:00" level=info msg="GET /api/v1/login/status default/main 200"
+time="2026-05-01T15:32:43+08:00" level=info msg="GET /api/v1/publish/jobs/xhs_1777620747859033100_1 system 200"
+time="2026-05-01T15:32:48+08:00" level=info msg="GET /api/v1/publish/jobs/xhs_1777620747859033100_1 system 200"
+time="2026-05-01T15:32:53+08:00" level=info msg="GET /api/v1/publish/jobs/xhs_1777620747859033100_1 system 200"
+time="2026-05-01T15:32:54+08:00" level=info msg="获取有效图片：F:\\school\\images\\1.jpg"
+2026/05/01 15:32:54 INFO 图片已提交上传 index=1 path=F:\school\images\1.jpg selector="input.upload-input[accept*=\".jpg\"]"
+2026/05/01 15:32:55 INFO 等待图片上传 current=1 expected=1
+2026/05/01 15:32:55 INFO 图片上传完成 count=1
+time="2026-05-01T15:32:57+08:00" level=info msg="发布内容: title=AI用对了，真的能省下很多时间, images=1, tags=[AI使用 效率工具 学习方法], schedule=<nil>, original=false, visibility=公开可见, products=[]"
+2026/05/01 15:32:58 INFO 检查标题长度：通过
+time="2026-05-01T15:32:58+08:00" level=info msg="GET /api/v1/publish/jobs/xhs_1777620747859033100_1 system 200"
+2026/05/01 15:32:59 INFO 正文填写完成，准备等待后回点标题输入框
+2026/05/01 15:33:00 INFO 已回点标题输入框，继续后续发布流程
+time="2026-05-01T15:33:03+08:00" level=info msg="GET /api/v1/publish/jobs/xhs_1777620747859033100_1 system 200"
+2026/05/01 15:33:04 INFO 成功点击标签联想选项 tag=AI使用
+2026/05/01 15:33:06 INFO 成功点击标签联想选项 tag=效率工具
+2026/05/01 15:33:08 INFO 成功点击标签联想选项 tag=学习方法
+time="2026-05-01T15:33:08+08:00" level=info msg="GET /api/v1/publish/jobs/xhs_1777620747859033100_1 system 200"
+2026/05/01 15:33:10 INFO 检查正文长度：通过
+2026/05/01 15:33:10 INFO 可见范围使用默认：公开可见
+time="2026-05-01T15:33:13+08:00" level=info msg="GET /api/v1/publish/jobs/xhs_1777620747859033100_1 system 200"
+time="2026-05-01T15:33:18+08:00" level=info msg="GET /api/v1/publish/jobs/xhs_1777620747859033100_1 system 200"
+time="2026-05-01T15:33:23+08:00" level=info msg="打开 feed 详情页: https://www.xiaohongshu.com/explore/69f457300000000035020186?xsec_token=AB28fy6PDt-Tly7h0FJHF5vaNdKNqhqH3w1g2GjBNLpUU=&xsec_source=pc_feed"
+time="2026-05-01T15:33:23+08:00" level=info msg="配置: 点击更多=false, 回复阈值=10, 最大评论数=0, 滚动速度=normal"
+time="2026-05-01T15:33:23+08:00" level=info msg="GET /api/v1/publish/jobs/xhs_1777620747859033100_1 system 200"
+time="2026-05-01T15:33:28+08:00" level=info msg="GET /api/v1/publish/jobs/xhs_1777620747859033100_1 system 200"
+time="2026-05-01T15:33:33+08:00" level=info msg="GET /api/v1/publish/jobs/xhs_1777620747859033100_1 system 200"
